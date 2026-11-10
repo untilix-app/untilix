@@ -16,7 +16,7 @@
   <!--
     Untilix shared countdown page (v1.1). The countdown is in the link after "#",
     which browsers never send to this server: no data is collected or stored.
-    Format: #k=<channel>&d=<base64url JSON> (see src/core/shareLink.ts).
+    Format: #k=<channel>&d=<base64url JSON>.
   -->
   <style>
     :root {
@@ -49,24 +49,9 @@
       -webkit-text-size-adjust: 100%;
     }
     .wrap { max-width: 480px; margin: 0 auto; padding: 24px 16px 48px; }
-    .card {
-      position: relative;
-      border-radius: 24px;
-      overflow: hidden;
-      color: #FFFFFF;
-      padding: 28px 22px;
-      min-height: 220px;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      background: #5856D6;
-    }
-    .emoji { font-size: 44px; line-height: 1; margin-bottom: 8px; }
-    .title { font-size: 26px; font-weight: 800; margin: 0; overflow-wrap: anywhere; }
-    .date { font-size: 15px; opacity: 0.92; margin: 4px 0 0; }
-    .clock { display: flex; justify-content: center; gap: 18px; margin: 22px 0 18px; text-align: center; }
-    .clock b { display: block; font-size: 40px; line-height: 1.1; font-variant-numeric: tabular-nums; }
-    .clock span { color: var(--muted); font-size: 13px; }
+    h1 { font-size: 20px; font-weight: 600; text-align: center; margin: 12px 0 0; }
+    .num { text-align: center; font-size: 72px; font-weight: 800; line-height: 1.1; margin-top: 18px; font-variant-numeric: tabular-nums; }
+    .left { text-align: center; font-weight: 600; margin-bottom: 18px; }
     .today { text-align: center; font-size: 28px; font-weight: 800; margin: 22px 0 18px; }
     .btn {
       display: flex; align-items: center; justify-content: center;
@@ -91,23 +76,30 @@
       var PROVIDER_TOKEN = '';
       var tr = (navigator.language || 'en').toLowerCase().indexOf('tr') === 0;
       var L = tr ? {
-        days: 'gün', hours: 'saat', minutes: 'dakika', today: 'Bugün!', passed: 'Bu tarih geçti.',
-        get: "Untilix'i indir · ücretsiz", open: 'Uygulamada aç', sharedBy: 'Bu geri sayım Untilix ile paylaşıldı.',
-        android: 'Untilix şu an iPhone için. Android yakında.', invalid: 'Bu link geçerli bir geri sayım içermiyor.',
+        heading: 'Biri seninle bir geri sayım paylaştı', left: 'gün kaldı', today: 'Bugün!', passed: 'Bu tarih geçti.',
+        get: "App Store'dan indir", open: 'Uygulamada aç', after: 'İndirdikten sonra linke tekrar dokun.',
+        android: 'Untilix şu an iPhone için.', invalid: 'Bu link geçerli bir geri sayım içermiyor.',
         title: 'Senin için bir geri sayım · Untilix'
       } : {
-        days: 'days', hours: 'hours', minutes: 'minutes', today: 'Today!', passed: 'This date has passed.',
-        get: 'Get Untilix · free', open: 'Open in the app', sharedBy: 'This countdown was shared with Untilix.',
-        android: 'Untilix is for iPhone right now. Android is coming.', invalid: 'This link does not contain a valid countdown.',
+        heading: 'Someone shared a countdown with you', left: 'days left', today: 'Today!', passed: 'This date has passed.',
+        get: 'Download on the App Store', open: 'Open in app', after: 'After installing, tap the link again.',
+        android: 'Untilix is for iPhone right now.', invalid: 'This link does not contain a valid countdown.',
         title: 'A countdown for you · Untilix'
       };
       document.documentElement.lang = tr ? 'tr' : 'en';
       document.title = L.title;
 
       function param(name) {
-        var source = (location.hash || '').replace(/^#/, '') + '&' + (location.search || '').replace(/^\?/, '');
+        var source = (location.hash || '').replace(/^#/, '');
         var m = new RegExp('(?:^|&)' + name + '=([^&]*)').exec(source);
-        return m ? decodeURIComponent(m[1]) : null;
+        if (!m) return null;
+        try { return decodeURIComponent(m[1]); } catch (e) { return null; }
+      }
+      // A date no calendar has (2026-13-40, 02-30) never comes round, so daysLeft would not end.
+      function realDate(iso) {
+        var p = iso.split('-').map(Number);
+        var day = new Date(p[0], p[1] - 1, p[2]);
+        return day.getMonth() === p[1] - 1 && day.getDate() === p[2];
       }
       function b64urlToText(s) {
         s = s.replace(/-/g, '+').replace(/_/g, '/');
@@ -130,14 +122,9 @@
       var c = null;
       try {
         var w = JSON.parse(b64urlToText(data || ''));
-        if (typeof w.t === 'string' && w.t.trim() && /^\d{4}-\d{2}-\d{2}$/.test(w.d)) {
-          c = {
-            title: w.t.trim().slice(0, 80), date: w.d,
-            time: /^([01]\d|2[0-3]):[0-5]\d$/.test(w.h || '') ? w.h : null,
-            yearly: w.y === 1,
-            color: /^#[0-9A-Fa-f]{6}$/.test(w.c || '') ? w.c : '#5856D6',
-            emoji: typeof w.e === 'string' ? Array.from(w.e).slice(0, 4).join('') : ''
-          };
+        // The name stays in the link and in the app: this page, at our address, never shows it.
+        if (typeof w.t === 'string' && w.t.trim() && /^\d{4}-\d{2}-\d{2}$/.test(w.d) && realDate(w.d)) {
+          c = { date: w.d, yearly: w.y === 1 };
         }
       } catch (e) { c = null; }
 
@@ -151,49 +138,31 @@
         return;
       }
 
-      function occurrence(now) {
+      function daysLeft(now) {
         var p = c.date.split('-').map(Number);
-        var hm = c.time ? c.time.split(':').map(Number) : [0, 0];
-        var d = new Date(p[0], p[1] - 1, p[2], hm[0], hm[1]);
-        if (c.yearly) {
-          var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-          d.setFullYear(now.getFullYear());
-          if (new Date(d.getFullYear(), d.getMonth(), d.getDate()) < today) d.setFullYear(now.getFullYear() + 1);
+        var start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var day = new Date(p[0], p[1] - 1, p[2]);
+        // A yearly date: this year's or the next one that has it (29 February waits for a leap year).
+        for (var y = now.getFullYear(); c.yearly; y++) {
+          day = new Date(y, p[1] - 1, p[2]);
+          if (day.getMonth() === p[1] - 1 && day >= start) break;
         }
-        return d;
+        return Math.round((day - start) / 86400000);
       }
 
-      var card = el('div', 'card');
-      card.style.background = c.color;
-      if (c.emoji) card.appendChild(el('div', 'emoji', c.emoji));
-      card.appendChild(el('h1', 'title', c.title));
-      var when = occurrence(new Date());
-      card.appendChild(el('p', 'date', when.toLocaleDateString(tr ? 'tr-TR' : 'en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })));
-      root.appendChild(card);
-
+      root.appendChild(el('h1', '', L.heading));
       var live = el('div');
       root.appendChild(live);
       function tick() {
-        var now = new Date();
-        var target = occurrence(now);
-        var start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        var day = new Date(target.getFullYear(), target.getMonth(), target.getDate());
-        var days = Math.round((day - start) / 86400000);
+        var days = daysLeft(new Date());
         live.textContent = '';
         if (days === 0) { live.appendChild(el('div', 'today', L.today)); return; }
         if (days < 0) { live.appendChild(el('p', 'note', L.passed)); return; }
-        var ms = Math.max(0, target - now);
-        var clock = el('div', 'clock');
-        [[days, L.days], [Math.floor(ms / 3600000) % 24, L.hours], [Math.floor(ms / 60000) % 60, L.minutes]].forEach(function (x) {
-          var cell = el('div');
-          cell.appendChild(el('b', '', String(x[0])));
-          cell.appendChild(el('span', '', x[1]));
-          clock.appendChild(cell);
-        });
-        live.appendChild(clock);
+        live.appendChild(el('div', 'num', String(days)));
+        live.appendChild(el('div', 'left', L.left));
       }
       tick();
-      setInterval(tick, 30000);
+      setInterval(tick, 60000);
 
       var iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       var get = el('a', 'btn primary', L.get); get.href = store; get.rel = 'noopener';
@@ -205,7 +174,7 @@
       } else {
         root.appendChild(el('p', 'note', L.android));
       }
-      root.appendChild(el('p', 'note', L.sharedBy));
+      root.appendChild(el('p', 'note', L.after));
     })();
   </script>
 </body>
