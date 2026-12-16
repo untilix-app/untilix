@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<!-- Generated from web/invite/invite.html by scripts/github-pages.js. Edit the source, then run it. -->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Untilix</title>
+<meta name="description" content="Birlikte geri sayalım. Let’s count down together.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Untilix">
+<meta property="og:title" content="Untilix">
+<meta property="og:description" content="Birlikte geri sayalım. Let’s count down together.">
+<meta property="og:image" content="https://untilix-app.github.io/untilix/i/img/davet.jpg">
+<meta property="og:url" content="https://untilix-app.github.io/untilix/i/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B1740">
+<link rel="icon" href="img/davet.jpg">
+<style>
+  :root { --bg:#FBF7F2; --ink:#1F1B2E; --mut:#6B6478; --acc:#D9653B; --card:#fff; --line:#ECE5DC; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141221; --ink:#F4F1EC; --mut:#A7A0B5; --card:#1F1B30; --line:#2E2945; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:440px; margin:0 auto; padding:24px 20px calc(32px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:16px; }
+  .brand { font-weight:700; letter-spacing:.02em; color:var(--mut); font-size:14px; text-align:center; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:24px; overflow:hidden; }
+  .card img { display:block; width:100%; aspect-ratio: 912 / 480; object-fit:cover; }
+  .card .in { padding:18px 20px 20px; text-align:center; }
+  .title { font-size:20px; font-weight:700; margin:0; }
+  .count { font-size:44px; font-weight:800; line-height:1.1; margin:6px 0 2px; font-variant-numeric: tabular-nums; }
+  .sub { color:var(--mut); font-size:15px; margin:0; }
+  .who { text-align:center; font-size:17px; margin:0; }
+  .btn { display:flex; align-items:center; justify-content:center; min-height:54px; border-radius:27px; background:var(--acc); color:#fff; font-weight:700; font-size:17px; text-decoration:none; border:0; width:100%; cursor:pointer; }
+  .btn.alt { background:transparent; color:var(--ink); border:1px solid var(--line); }
+  .code { text-align:center; color:var(--mut); font-size:15px; }
+  .code button { background:none; border:0; color:var(--acc); font:inherit; font-weight:700; cursor:pointer; padding:8px; }
+  .note { text-align:center; color:var(--mut); font-size:13px; }
+  [hidden] { display:none !important; }
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<main>
+  <div class="brand">untilix</div>
+
+  <div class="card">
+    <img src="img/davet.jpg" alt="">
+    <div class="in">
+      <p class="title" id="title">…</p>
+      <p class="count" id="count" hidden></p>
+      <p class="sub" id="left" hidden></p>
+    </div>
+  </div>
+
+  <p class="who" id="who" hidden></p>
+  <p class="note" id="state" hidden></p>
+
+  <a class="btn" id="get" href="#">…</a>
+  <a class="btn alt" id="open" href="#" hidden>…</a>
+  <p class="code" id="codeLine" hidden><span id="codeText"></span> · <button type="button" id="copy"></button></p>
+  <p class="note" id="after"></p>
+</main>
+<script>
+(function () {
+  var cfg = window.UNTILIX_INVITE || {};
+  var tr = (navigator.language || '').toLowerCase().indexOf('tr') === 0;
+  document.documentElement.lang = tr ? 'tr' : 'en';
+  var T = tr ? {
+    get: 'Uygulamayı indir', open: 'Uygulamada aç', left: 'kaldı', day: 'gün', hour: 'saat', today: 'Bugün!',
+    invited: function (who, g) { return who + ' seni “' + g + '” grubuna davet etti'; },
+    couple: function (who) { return who + ' seninle aynı günü saymak istiyor'; },
+    friend: 'Bir arkadaşın', code: 'Kod', copy: 'kopyala', copied: 'kopyalandı',
+    after: 'Kurduktan sonra uygulama aynı daveti açar. Açmazsa “Davet kodun var mı?” ile kodu gir.',
+    expired: 'Bu davetin süresi dolmuş. Gönderen kişiden yeni bir bağlantı iste.',
+    usedUp: 'Bu davet kullanılmış. Gönderen kişiden yeni bir bağlantı iste.',
+    invalid: 'Bu davet bulunamadı.', error: 'Davet şu an yüklenemedi; uygulamada yine açılır.',
+    fallbackTitle: 'Birlikte geri sayalım'
+  } : {
+    get: 'Get the app', open: 'Open in the app', left: 'to go', day: 'days', hour: 'hours', today: 'Today!',
+    invited: function (who, g) { return who + ' invited you to “' + g + '”'; },
+    couple: function (who) { return who + ' wants to count the same day with you'; },
+    friend: 'A friend', code: 'Code', copy: 'copy', copied: 'copied',
+    after: 'After installing, the app opens the same invite. If it doesn’t, enter the code under “Have an invite code?”.',
+    expired: 'This invite has expired. Ask the sender for a new link.',
+    usedUp: 'This invite has been used up. Ask the sender for a new link.',
+    invalid: 'This invite could not be found.', error: 'The invite could not load right now; it still opens in the app.',
+    fallbackTitle: 'Let’s count down together'
+  };
+  function $(id) { return document.getElementById(id); }
+  // Two hosting modes (README.md): GitHub Pages <page>/?t=<token>, or Cloudflare /i/<token>.
+  var qm = /[?&]t=([a-f0-9]{64})(?:&|$)/i.exec(location.search);
+  var m = qm || /^\/i\/([a-f0-9]{64})\/?$/i.exec(location.pathname);
+  var token = m ? m[1].toLowerCase() : null;
+  // The app adds the group's code after # (never sent to any server): <link>#c=K7MX-3QPA
+  // (an owner's own code: 6-16 letters and digits; an old link: KNSR-48).
+  var cm = /[#&]c=([a-z0-9]{4}-[a-z0-9]{2,4}|[a-z0-9]{6,16})(?:&|$)/i.exec(location.hash);
+  var code = cm ? cm[1].toUpperCase() : null;
+
+  var deep = token ? 'daysuntil://join/' + token : null;
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  var android = /Android/.test(navigator.userAgent);
+  var store = ios ? cfg.appStoreUrl : android ? cfg.playStoreUrl : (cfg.appStoreUrl || cfg.playStoreUrl);
+  var link = store;
+  if (deep && typeof cfg.singularLink === 'string' && /^https:\/\//.test(cfg.singularLink)) {
+    var sep = cfg.singularLink.indexOf('?') === -1 ? '?' : '&';
+    link = cfg.singularLink + sep + '_dl=' + encodeURIComponent(deep) + '&_ddl=' + encodeURIComponent(deep);
+  }
+  $('get').textContent = T.get;
+  $('get').href = link || '#';
+  $('after').textContent = T.after;
+  $('title').textContent = T.fallbackTitle;
+  if (deep) { $('open').textContent = T.open; $('open').href = deep; $('open').hidden = false; }
+  if (code) {
+    $('codeText').textContent = T.code + ': ' + code;
+    $('copy').textContent = T.copy;
+    $('codeLine').hidden = false;
+    $('copy').onclick = function () {
+      var done = function () { $('copy').textContent = T.copied; };
+      if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, done); else done();
+    };
+  }
+
+  function showState(text) { $('state').textContent = text; $('state').hidden = false; }
+  if (!token) { showState(T.invalid); return; }
+
+  // GitHub Pages: config.js names the Supabase invite-preview function (it allows this origin);
+  // Cloudflare: the same-origin proxy in functions/api/preview.js.
+  var previewUrl = typeof cfg.previewUrl === 'string' && /^https:\/\//.test(cfg.previewUrl) ? cfg.previewUrl : '/api/preview';
+  fetch(previewUrl + '?t=' + token).then(function (r) { return r.json(); }).then(function (p) {
+    if (p && p.ok === false && p.error === 'invite_invalid') { showState(T.invalid); return; }
+    if (!p || p.ok !== true) { showState(T.error); return; }
+    if (p.status === 'expired') { showState(T.expired); return; }
+    if (p.status === 'used_up') { showState(T.usedUp); return; }
+    if (p.status !== 'active') { showState(T.invalid); return; }
+    var who = p.inviterName || T.friend;
+    $('who').textContent = p.group && p.group.kind === 'couple' ? T.couple(who) : T.invited(who, p.group ? p.group.name : '');
+    $('who').hidden = false;
+    var c = p.countdown;
+    if (!c) { $('title').textContent = p.group ? p.group.name : T.fallbackTitle; return; }
+    $('title').textContent = (c.emoji ? c.emoji + ' ' : '') + c.title;
+    var parts = String(c.targetDate).split('-').map(Number);
+    var hm = String(c.targetTime || '00:00').split(':').map(Number);
+    var target = new Date(parts[0], parts[1] - 1, parts[2], hm[0] || 0, hm[1] || 0);
+    if (c.repeatYearly) { var now0 = new Date(); while (target < now0) target.setFullYear(target.getFullYear() + 1); }
+    function tick() {
+      var ms = target - new Date();
+      if (ms <= 0) { $('count').textContent = T.today; $('left').hidden = true; $('count').hidden = false; return; }
+      var days = Math.floor(ms / 86400000), hours = Math.floor((ms % 86400000) / 3600000);
+      $('count').textContent = days + ' ' + T.day;
+      $('left').textContent = hours + ' ' + T.hour + ' · ' + T.left;
+      $('count').hidden = false; $('left').hidden = false;
+    }
+    tick(); setInterval(tick, 30000);
+  }).catch(function () { showState(T.error); });
+})();
+</script>
+</body>
+</html>
