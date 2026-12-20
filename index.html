@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Untilix - Days Until Countdown for iPhone</title>
-  <meta name="description" content="Untilix is an offline, ad-free iPhone app for tracking the events that matter to you. No account, no cloud, no tracking.">
+  <title>Untilix - Countdown Widget for iPhone</title>
+  <meta name="description" content="Untilix counts down to your big days: photo countdowns, Home Screen and Lock Screen widgets, reminders, and groups to count down together.">
+  <link rel="icon" href="img/icon.png">
   <style>
     :root {
       color-scheme: light dark;
@@ -42,22 +43,12 @@
       -webkit-text-size-adjust: 100%;
     }
     .wrap { max-width: 720px; margin: 0 auto; padding: 48px 20px 64px; }
-    .hero { text-align: center;; margin-bottom: 40px; }
-    .icon {
-      width: 120px; height: 120px;
-      margin: 0 auto 20px;
-      background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
-      border-radius: 27px;
-      display: flex; align-items: center; justify-content: center;
-      color: #FFFFFF;
-      font-size: 56px;
-      font-weight: 700;
-      letter-spacing: -2px;
-      box-shadow: 0 8px 24px rgba(0, 122, 255, 0.25);
-    }
-    @media (prefers-color-scheme: dark) {
-      .icon { background: linear-gradient(135deg, #0A84FF 0%, #5E5CE6 100%); }
-    }
+    .hero { text-align: center; margin-bottom: 40px; }
+    .icon { display: block; width: 112px; height: 112px; margin: 0 auto 20px; border-radius: 25px; }
+    .store { display: inline-block; margin-top: 16px; padding: 13px 26px; border-radius: 12px; background: #0062CC; color: #FFFFFF; font-weight: 600; text-decoration: none; }
+    .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 32px; }
+    .shots img { display: block; width: 100%; height: auto; border-radius: 16px; }
+    @media (max-width: 480px) { .shots { gap: 8px; } .shots img { border-radius: 10px; } }
     h1 { margin: 0 0 12px; font-size: 36px; line-height: 1.1; letter-spacing: -1px; }
     .tagline { font-size: 19px; color: var(--muted); margin: 0 0 8px; }
     .small { font-size: 14px; color: var(--muted); }
@@ -87,34 +78,53 @@
 <body>
   <div class="wrap">
     <div class="hero">
-      <div class="icon" aria-label="Untilix app icon">U</div>
+      <img class="icon" src="img/icon.png" width="112" height="112" alt="Untilix app icon">
       <h1>Untilix</h1>
-      <p class="tagline">A private, offline countdown manager for iPhone.</p>
-      <p class="small">No account - No ads - No tracking</p>
+      <p class="tagline">How many days until the big day?<br>One look at your phone and you know.</p>
+      <a class="store" href="https://apps.apple.com/app/id6819263975">Get it on the App Store</a>
+    </div>
+
+    <div class="shots">
+      <img src="img/shot-1.jpg" width="560" height="1217" alt="App Store image: a photo countdown to a birthday">
+      <img src="img/shot-2.jpg" width="560" height="1217" alt="App Store image: countdown widgets on the Home Screen">
+      <img src="img/shot-4.jpg" width="560" height="1217" alt="App Store image: a shared group countdown">
     </div>
 
     <div class="features">
       <div class="feature">
-        <p class="featureTitle">Your data stays on your iPhone</p>
-        <p class="featureText">Every countdown is saved locally. There is no account, no cloud sync, and no server.</p>
+        <p class="featureTitle">See it at a glance</p>
+        <p class="featureText">Put your countdown on your Home Screen and Lock Screen. The small widget and the Lock Screen widgets are free. Medium and large photo widgets come with Pro.</p>
       </div>
       <div class="feature">
-        <p class="featureTitle">Stay organized</p>
-        <p class="featureText">Categories, search, sort, favorites, and yearly repeats keep your list tidy.</p>
+        <p class="featureTitle">Count down together</p>
+        <p class="featureText">New in version 1.4: start a group with your family, your partner or your friends, and invite them with a link or a code. Joining is always free.</p>
       </div>
       <div class="feature">
-        <p class="featureTitle">Local reminders, on your terms</p>
-        <p class="featureText">Optional reminders use iOS local notifications. Permission is requested only when you turn on a reminder or share reminders.</p>
+        <p class="featureTitle">Reminders before the day</p>
+        <p class="featureText">On the day, or from 1 day to 3 months before. Free for everyone.</p>
       </div>
       <div class="feature">
-        <p class="featureTitle">Designed for every moment</p>
-        <p class="featureText">Light and dark themes, in 8 languages.</p>
+        <p class="featureTitle">Days, sleeps or weekends</p>
+        <p class="featureText">Tap the number to see how many sleeps, weekends or hours are left. New in version 1.4.</p>
+      </div>
+      <div class="feature">
+        <p class="featureTitle">Works without an account</p>
+        <p class="featureText">Your countdowns stay on your phone and work offline. Sign in with Apple or Google only if you want sync or groups. Photos are never uploaded.</p>
+      </div>
+      <div class="feature">
+        <p class="featureTitle">Free, with an optional Pro</p>
+        <p class="featureText">The free version has 5 countdowns and one small ad on the home screen. Pro removes the ad and opens unlimited countdowns, photos on every countdown and every widget.</p>
+      </div>
+      <div class="feature">
+        <p class="featureTitle">20 languages</p>
+        <p class="featureText">Light and dark mode, and a Date Game to play with your own dates.</p>
       </div>
     </div>
 
     <div class="links">
-      <a href="privacy.html">Privacy Policy</a>
       <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
     </div>
 
     <p class="contact">
